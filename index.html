@@ -4,157 +4,418 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Particle Word Voice</title>
+    <title>Jayanth Reddy | Full Stack & AI Engineer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --bg-color: #030308;
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.6);
+            --accent: #00f0ff;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-hover: rgba(255, 255, 255, 0.06);
+        }
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
 
-        body {
-            background: #05050f;
-            overflow: hidden;
-            height: 100vh;
-            width: 100vw;
+        html {
+            scroll-behavior: smooth;
         }
 
+        body {
+            background: var(--bg-color);
+            color: var(--text-primary);
+            font-family: 'Outfit', sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Particle Canvas Background */
         #pw-canvas {
             position: fixed;
             inset: 0;
             width: 100%;
             height: 100%;
-            cursor: none;
+            z-index: 0;
+            pointer-events: none; /* Let clicks pass through */
         }
 
-        #pw-ui {
-            position: fixed;
-            bottom: 32px;
-            left: 50%;
-            transform: translateX(-50%);
+        /* Main App Layer */
+        #app {
+            position: relative;
+            z-index: 10;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 10px;
-            z-index: 10;
         }
 
-        #pw-btn {
-            background: rgba(255, 255, 255, 0.08);
-            border: 0.5px solid rgba(255, 255, 255, 0.25);
-            color: #fff;
-            padding: 11px 28px;
+        /* Navigation */
+        nav {
+            width: 100%;
+            max-width: 1200px;
+            padding: 24px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            z-index: 100;
+            background: linear-gradient(to bottom, rgba(3,3,8,0.9) 0%, rgba(3,3,8,0) 100%);
+            backdrop-filter: blur(4px);
+        }
+
+        .logo {
+            font-weight: 800;
+            font-size: 24px;
+            letter-spacing: 2px;
+            color: var(--text-primary);
+            text-decoration: none;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        .logo:hover {
+            color: var(--accent);
+        }
+
+        .links {
+            display: flex;
+            gap: 32px;
+        }
+
+        .links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        .links a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background-color: var(--accent);
+            transition: width 0.3s;
+        }
+
+        .links a:hover {
+            color: var(--text-primary);
+        }
+
+        .links a:hover::after {
+            width: 100%;
+        }
+
+        /* Container for Sections */
+        section {
+            width: 100%;
+            max-width: 1200px;
+            padding: 100px 40px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .section-title {
+            font-size: 48px;
+            font-weight: 800;
+            margin-bottom: 60px;
+            text-align: center;
+            background: linear-gradient(90deg, #fff, var(--text-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Hero Section */
+        #hero {
+            align-items: center;
+            text-align: center;
+            margin-top: -50px;
+            /* Push hero up slightly to center vertically with navbar */
+        }
+
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            border: 0;
+        }
+
+        .subtitle {
+            font-size: 20px;
+            color: var(--text-secondary);
+            margin-top: 240px; /* Space for the particle text */
+            margin-bottom: 40px;
+            font-weight: 300;
+            letter-spacing: 2px;
+            animation: fadeIn 2s ease-in 1s forwards;
+            opacity: 0;
+        }
+
+        .hero-cta {
+            display: flex;
+            gap: 20px;
+            animation: fadeIn 2s ease-in 1.5s forwards;
+            opacity: 0;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 14px 32px;
             border-radius: 50px;
             font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            letter-spacing: 1px;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
             cursor: pointer;
-            font-family: system-ui, sans-serif;
-            letter-spacing: 0.03em;
-            transition: background 0.2s, border-color 0.2s;
+            backdrop-filter: blur(10px);
         }
 
-        #pw-btn:hover {
-            background: rgba(255, 255, 255, 0.14);
-            border-color: rgba(255, 255, 255, 0.4);
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 240, 255, 0.15);
         }
 
-        #pw-btn.listening {
-            background: rgba(220, 50, 50, 0.25);
-            border-color: rgba(220, 80, 80, 0.7);
-            animation: pw-pulse 1s ease-in-out infinite;
+        .btn-primary {
+            background: rgba(0, 240, 255, 0.1);
+            border: 1px solid var(--accent);
+            color: var(--accent);
         }
 
-        @keyframes pw-pulse {
-
-            0%,
-            100% {
-                box-shadow: 0 0 0 0 rgba(220, 50, 50, 0.35);
-            }
-
-            50% {
-                box-shadow: 0 0 0 8px rgba(220, 50, 50, 0);
-            }
+        .btn-primary:hover {
+            background: rgba(0, 240, 255, 0.2);
         }
 
-        #pw-status {
-            color: rgba(255, 255, 255, 0.45);
-            font-size: 13px;
-            font-family: system-ui, sans-serif;
-            text-align: center;
-            white-space: nowrap;
+        .btn-outline {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
         }
 
-        #pw-tip {
-            color: rgba(255, 255, 255, 0.2);
-            font-size: 11px;
-            font-family: system-ui, sans-serif;
-            opacity: 0;
-            transition: opacity 0.5s;
+        .btn-outline:hover {
+            background: var(--glass-hover);
+            border-color: rgba(255, 255, 255, 0.2);
         }
 
-        #pw-input-zone {
-            display: flex;
-            gap: 8px;
-            align-items: center;
+        /* Glassmorphism Cards */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 40px;
+            transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1), background 0.4s, border-color 0.4s;
         }
 
-        #pw-input {
-            background: rgba(255, 255, 255, 0.07);
-            border: 0.5px solid rgba(255, 255, 255, 0.2);
-            color: #fff;
-            padding: 9px 16px;
-            border-radius: 50px;
-            font-size: 14px;
-            outline: none;
-            width: 170px;
-            font-family: system-ui, sans-serif;
+        .glass-card:hover {
+            transform: translateY(-5px);
+            background: var(--glass-hover);
+            border-color: rgba(255, 255, 255, 0.15);
         }
 
-        #pw-input::placeholder {
-            color: rgba(255, 255, 255, 0.3);
+        /* About Section */
+        .about-card {
+            max-width: 900px;
+            margin: 0 auto;
+            text-align: left;
         }
 
-        #pw-input:focus {
-            border-color: rgba(255, 255, 255, 0.4);
-        }
-
-        #pw-go {
-            background: rgba(255, 255, 255, 0.08);
-            border: 0.5px solid rgba(255, 255, 255, 0.25);
-            color: #fff;
-            padding: 9px 18px;
-            border-radius: 50px;
-            font-size: 13px;
-            cursor: pointer;
-            font-family: system-ui, sans-serif;
-        }
-
-        #pw-go:hover {
-            background: rgba(255, 255, 255, 0.15);
-        }
-
-        #pw-hint {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            color: rgba(255, 255, 255, 0.15);
-            font-size: 11px;
-            font-family: system-ui, sans-serif;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        #pw-transcript {
-            margin-bottom: 12px;
-            color: rgba(255, 255, 255, 0.85);
-            font-family: inherit;
+        .about-card > p {
             font-size: 18px;
-            font-weight: 500;
+            line-height: 1.8;
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+        }
+
+        .about-card strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .edu-section {
+            margin-bottom: 40px;
+            padding: 20px;
+            background: rgba(255,255,255,0.02);
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .edu-item {
+            margin-bottom: 15px;
+        }
+
+        .edu-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .edu-item h4 {
+            font-size: 18px;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+        }
+        
+        .edu-item p {
+            font-size: 15px !important;
+            margin-bottom: 0 !important;
+            color: var(--accent) !important;
+        }
+
+        .skills-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .skill-category h4 {
+            color: var(--accent);
+            font-size: 16px;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .skills-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .skill-tag {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 6px 12px;
+            border-radius: 50px;
+            font-size: 13px;
+            color: var(--text-primary);
+            transition: all 0.3s;
+        }
+
+        .skill-tag:hover {
+            background: rgba(0, 240, 255, 0.1);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Projects Section */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+        }
+
+        .project-card {
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .project-tech {
+            font-size: 12px;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .project-card h3 {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .project-card ul {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            font-size: 15px;
+            padding-left: 20px;
+            flex-grow: 1;
+        }
+        
+        .project-card li {
+            margin-bottom: 10px;
+        }
+
+        /* Contact Section */
+        #contact {
+            min-height: 60vh;
+        }
+        
+        .contact-card {
+            max-width: 600px;
+            margin: 0 auto;
             text-align: center;
-            max-width: 400px;
-            text-shadow: 0 0 10px rgba(0,0,0,0.5);
-            min-height: 1.5em;
-            line-height: 1.4;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .contact-card h2 {
+            font-size: 36px;
+            font-weight: 800;
+        }
+
+        .contact-card p {
+            color: var(--text-secondary);
+            font-size: 18px;
+        }
+
+        .contact-email {
+            font-size: 20px;
+            color: var(--accent);
+            font-weight: 600;
+            text-decoration: none;
+            transition: opacity 0.3s;
+        }
+
+        .contact-email:hover {
+            opacity: 0.8;
+        }
+
+        /* Footer */
+        footer {
+            width: 100%;
+            padding: 40px;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 14px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .section-title { font-size: 36px; }
+            .links { display: none; }
+            nav { padding: 20px; }
+            section { padding: 80px 20px; }
+            .skills-grid { grid-template-columns: 1fr; }
+            .about-card { padding: 25px; }
+            .project-card { padding: 25px; }
         }
     </style>
 </head>
@@ -163,29 +424,181 @@
 
     <canvas id="pw-canvas"></canvas>
 
-    <div id="pw-ui">
-        <div id="pw-transcript"></div>
-        <div id="pw-input-zone">
-            <input id="pw-input" type="text" placeholder="type a phrase here..." maxlength="100" />
-        </div>
-        <div id="pw-status">interactive sphere ready</div>
-        <div id="pw-tip">move cursor over word to repel &bull; double-click to reset</div>
-    </div>
+    <div id="app">
+        <nav>
+            <a href="#" class="logo">JR.</a>
+            <div class="links">
+                <a href="#about">About</a>
+                <a href="#projects">Projects</a>
+                <a href="#contact">Contact</a>
+            </div>
+        </nav>
 
-    <div id="pw-hint">
-        <span>double-click to reset</span>
+        <section id="hero">
+            <h1 class="visually-hidden">Jayanth Reddy</h1>
+            <p class="subtitle">Full Stack Engineer & AI Specialist</p>
+            <div class="hero-cta">
+                <a href="#projects" class="btn btn-primary">View Work</a>
+                <a href="#contact" class="btn btn-outline">Get In Touch</a>
+            </div>
+        </section>
+
+        <section id="about">
+            <h2 class="section-title">About Me</h2>
+            <div class="glass-card about-card">
+                <p>I am a <strong>Full Stack Engineer</strong> specializing in building and deploying AI/ML systems in production. I design end-to-end LLM pipelines, including orchestration, retrieval-augmented generation (RAG), and agentic workflows. I work across the full lifecycle—model integration, scalable backend development, CI/CD, observability, and rigorous LLM evaluation using tools like LangSmith and RAGAS.</p>
+                
+                <div class="edu-section">
+                    <div class="edu-item">
+                        <h4>Master of Science, Information Technology</h4>
+                        <p>University of North Carolina at Charlotte | Graduated Dec 2024</p>
+                    </div>
+                    <div style="height: 15px;"></div>
+                    <div class="edu-item">
+                        <h4>AWS Certified Solutions Architect – Associate</h4>
+                        <p>Amazon Web Services | Issued May 2024</p>
+                    </div>
+                </div>
+
+                <div class="skills-grid">
+                    <div class="skill-category">
+                        <h4>Languages</h4>
+                        <div class="skills-list">
+                            <span class="skill-tag">Python</span>
+                            <span class="skill-tag">JavaScript (ES6+)</span>
+                            <span class="skill-tag">TypeScript</span>
+                            <span class="skill-tag">SQL</span>
+                            <span class="skill-tag">Bash</span>
+                        </div>
+                    </div>
+                    
+                    <div class="skill-category">
+                        <h4>Frameworks</h4>
+                        <div class="skills-list">
+                            <span class="skill-tag">FastAPI</span>
+                            <span class="skill-tag">Django</span>
+                            <span class="skill-tag">Flask</span>
+                            <span class="skill-tag">Node.js</span>
+                            <span class="skill-tag">React.js</span>
+                            <span class="skill-tag">Next.js</span>
+                        </div>
+                    </div>
+
+                    <div class="skill-category">
+                        <h4>AI / GenAI</h4>
+                        <div class="skills-list">
+                            <span class="skill-tag">LangChain</span>
+                            <span class="skill-tag">LlamaIndex</span>
+                            <span class="skill-tag">OpenAI API</span>
+                            <span class="skill-tag">Hugging Face</span>
+                            <span class="skill-tag">RAG Pipelines</span>
+                            <span class="skill-tag">Prompt Engineering</span>
+                        </div>
+                    </div>
+
+                    <div class="skill-category">
+                        <h4>Cloud & DevOps</h4>
+                        <div class="skills-list">
+                            <span class="skill-tag">AWS (EKS, Lambda, S3, EC2)</span>
+                            <span class="skill-tag">Docker</span>
+                            <span class="skill-tag">Kubernetes</span>
+                            <span class="skill-tag">Terraform</span>
+                            <span class="skill-tag">GitHub Actions</span>
+                        </div>
+                    </div>
+
+                    <div class="skill-category">
+                        <h4>Databases & Vector DBs</h4>
+                        <div class="skills-list">
+                            <span class="skill-tag">PostgreSQL</span>
+                            <span class="skill-tag">MongoDB</span>
+                            <span class="skill-tag">DynamoDB</span>
+                            <span class="skill-tag">Pinecone</span>
+                            <span class="skill-tag">Redis</span>
+                            <span class="skill-tag">Redshift</span>
+                        </div>
+                    </div>
+
+                    <div class="skill-category">
+                        <h4>Data Engineering</h4>
+                        <div class="skills-list">
+                            <span class="skill-tag">PySpark</span>
+                            <span class="skill-tag">Pandas / NumPy</span>
+                            <span class="skill-tag">ETL Pipelines</span>
+                            <span class="skill-tag">Schema Validation</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="projects">
+            <h2 class="section-title">Featured Work</h2>
+            <div class="projects-grid">
+                
+                <div class="glass-card project-card">
+                    <span class="project-tech">Python · FastAPI · OpenAI · LangChain · Pinecone</span>
+                    <h3>AI Invoice & Attachment Automation</h3>
+                    <ul>
+                        <li>Built GPT-3.5 prompt chains via LangChain to classify 100+ documents/day at 95% accuracy, replacing 4 hours of daily manual review.</li>
+                        <li>Indexed 50K+ documents in Pinecone with Sentence-Transformer embeddings, cutting semantic search latency by 98% to <100ms.</li>
+                        <li>Exposed FastAPI endpoints with WebSockets to a React dashboard for real-time processing status.</li>
+                    </ul>
+                </div>
+
+                <div class="glass-card project-card">
+                    <span class="project-tech">n8n · OpenAI · MongoDB · Twilio · JavaScript</span>
+                    <h3>Agentic AI Workflow Pipeline</h3>
+                    <ul>
+                        <li>Wired a multi-agent n8n workflow to classify, extract, and route 200+ email attachments/day with real-time Slack/SMS alerts.</li>
+                        <li>Stored results in MongoDB with JSON Schema validation.</li>
+                        <li>Hardened pipeline with exponential backoff and dead-letter queues, sustaining a 99.2% success rate over 30 days.</li>
+                    </ul>
+                </div>
+
+                <div class="glass-card project-card">
+                    <span class="project-tech">AWS (S3, Redshift, Lambda) · PySpark</span>
+                    <h3>Cloud Data Processing Pipeline</h3>
+                    <ul>
+                        <li>Rearchitected batch ingestion into a parallel PySpark/EMR pipeline, processing 10GB+ daily and cutting run time by 30%.</li>
+                        <li>Implemented Parquet partitioning for high performance.</li>
+                        <li>Layered Great Expectations schema enforcement, cutting data incidents from 5/month to fewer than 1.</li>
+                    </ul>
+                </div>
+
+                <div class="glass-card project-card">
+                    <span class="project-tech">Docker · EKS · Helm · GitHub Actions · Prometheus</span>
+                    <h3>Containerized Microservices</h3>
+                    <ul>
+                        <li>Containerized 6 microservices and shipped to AWS EKS via Helm.</li>
+                        <li>Maintained 99.9% uptime over 6 months using Horizontal Pod Autoscaler (HPA) and robust liveness/readiness probes.</li>
+                        <li>Instrumented services with Prometheus and Grafana, driving runbooks that cut P1 response time by 35%.</li>
+                    </ul>
+                </div>
+
+            </div>
+        </section>
+
+        <section id="contact">
+            <div class="glass-card contact-card">
+                <h2>Let's build something amazing.</h2>
+                <p>I'm currently open for new opportunities and collaborations.</p>
+                <a href="mailto:jayantredy@gmail.com" class="contact-email">jayantredy@gmail.com</a>
+                <br>
+                <a href="mailto:jayantredy@gmail.com" class="btn btn-primary">Send Email</a>
+            </div>
+        </section>
+
+        <footer>
+            <p>&copy; 2026 Jayanth Reddy. Powered by antigravity.</p>
+        </footer>
     </div>
 
     <script>
         (function () {
-
             /* ─── Canvas setup ─────────────────────────────────────────────── */
             const canvas = document.getElementById('pw-canvas');
             const ctx = canvas.getContext('2d');
-            const statusEl = document.getElementById('pw-status');
-            const tipEl = document.getElementById('pw-tip');
-            const pwInput = document.getElementById('pw-input');
-            const transcriptEl = document.getElementById('pw-transcript');
 
             let W, H, CX, CY, dpr;
 
@@ -200,71 +613,40 @@
                 canvas.style.width = W + 'px';
                 canvas.style.height = H + 'px';
                 ctx.scale(dpr, dpr);
-                if (appState === 0) initSphereTargets();
             }
 
-            let audioLevel = 0; // Disabled feature
-
             /* ─── Particle data (Float32Arrays for zero-GC perf) ───────────── */
-            const N = 10000; // Ultra-high resolution for maximum clarity
-            const px = new Float32Array(N);  // position x
-            const py = new Float32Array(N);  // position y
-            const pz = new Float32Array(N);  // position z
-            const vx = new Float32Array(N);  // velocity x
-            const vy = new Float32Array(N);  // velocity y
-            const vz = new Float32Array(N);  // velocity z
-            const tx = new Float32Array(N);  // target x
-            const ty = new Float32Array(N);  // target y
-            const tz = new Float32Array(N);  // target z
-            const ox = new Float32Array(N);  // sphere-home x
-            const oy = new Float32Array(N);  // sphere-home y
-            const oz = new Float32Array(N);  // sphere-home z
-            const hue = new Float32Array(N);  // per-particle hue
-            const phase = new Float32Array(N);  // per-particle wobble phase
+            const N = 8000; 
+            const px = new Float32Array(N);  
+            const py = new Float32Array(N);  
+            const pz = new Float32Array(N);  
+            const vx = new Float32Array(N);  
+            const vy = new Float32Array(N);  
+            const vz = new Float32Array(N);  
+            const tx = new Float32Array(N);  
+            const ty = new Float32Array(N);  
+            const tz = new Float32Array(N);  
+            const hue = new Float32Array(N);  
+            const phase = new Float32Array(N);  
 
-            /* ─── State ─────────────────────────────────────────────────────── */
-            // 0 = sphere | 1 = forming word | 2 = word + repel active
-            let appState = 0;
             let mouseX = -9999;
             let mouseY = -9999;
             let t = 0;
 
-            const REPEL_RADIUS = 100;   // px — cursor influence radius
-            const REPEL_FORCE = 8;    // strength of repulsion
-            const PHI = Math.PI * (1 + Math.sqrt(5)); // golden angle
-
-            let rotX = 0, rotY = 0;
+            const REPEL_RADIUS = 120;   
+            const REPEL_FORCE = 6;      
+            
             const FOV = 550;
             const CAMERA_Z = 600;
-
-            /* ─── Fibonacci sphere distribution (3D) ────────────────────────── */
-            function initSphereTargets() {
-                const baseDim = Math.min(W, H);
-                // Make sphere smaller on big screens for better aesthetics
-                const R = baseDim > 1200 ? baseDim * 0.28 : baseDim * 0.42; 
-                for (let i = 0; i < N; i++) {
-                    const polar = Math.acos(1 - 2 * (i + 0.5) / N);
-                    const azim = PHI * i;
-
-                    ox[i] = Math.sin(polar) * Math.cos(azim) * R;
-                    oy[i] = Math.sin(polar) * Math.sin(azim) * R;
-                    oz[i] = Math.cos(polar) * R;
-
-                    tx[i] = ox[i];
-                    ty[i] = oy[i];
-                    tz[i] = oz[i];
-                }
-            }
 
             /* ─── Particle initialisation ───────────────────────────────────── */
             function initParticles() {
                 for (let i = 0; i < N; i++) {
-                    // scatter randomly in 3D volume
                     px[i] = (Math.random() - 0.5) * W * 2;
                     py[i] = (Math.random() - 0.5) * H * 2;
-                    pz[i] = (Math.random() - 0.5) * 1000;
+                    pz[i] = Math.random() * 2000 + 1000; 
                     vx[i] = vy[i] = vz[i] = 0;
-                    hue[i] = (i / N) * 320 + 170;
+                    hue[i] = (i / N) * 60 + 180; 
                     phase[i] = Math.random() * Math.PI * 2;
                 }
             }
@@ -278,33 +660,17 @@
                 off.height = cH;
                 const c2 = off.getContext('2d');
 
-                // Intelligent multi-line wrapping
-                const words = phrase.split(' ');
-                const lines = [];
-                let currentLine = '';
-                const maxChars = phrase.length > 25 ? 12 : 20;
-
-                words.forEach(word => {
-                    if ((currentLine + word).length > maxChars) {
-                        lines.push(currentLine.trim());
-                        currentLine = word + ' ';
-                    } else {
-                        currentLine += word + ' ';
-                    }
-                });
-                lines.push(currentLine.trim());
-
-                // Auto-scale font
-                let fs = Math.min(cW * 0.72 / (maxChars * 0.5), cH * 0.50 / lines.length, 180);
-                if (phrase.length > 30) fs *= 0.8;
-
+                const lines = phrase.split('\n');
+                let fs = W > 768 ? 140 : 80;
+                
                 c2.fillStyle = '#fff';
-                c2.font = `900 ${fs}px Arial Black, Arial, sans-serif`;
+                c2.font = `900 ${fs}px 'Outfit', Arial Black, sans-serif`;
                 c2.textAlign = 'center';
                 c2.textBaseline = 'middle';
 
                 const lineHeight = fs * 1.1;
-                const startY = (cH / 2) - ((lines.length - 1) * lineHeight / 2);
+                const yOffset = W > 768 ? -50 : -80; 
+                const startY = (cH / 2) - ((lines.length - 1) * lineHeight / 2) + yOffset;
 
                 lines.forEach((line, i) => {
                     c2.fillText(line, cW / 2, startY + (i * lineHeight));
@@ -312,14 +678,12 @@
 
                 const data = c2.getImageData(0, 0, cW, cH).data;
                 const pts = [];
-                // Ultra-fine sampling for high accuracy
-                const step = phrase.length > 30 ? 2 : 1; 
+                const step = 2; 
 
                 for (let y = 0; y < cH; y += step) {
                     for (let x = 0; x < cW; x += step) {
                         if (data[(y * cW + x) * 4 + 3] > 120) {
-                            // Add slight pixel-level jitter to targets to avoid "grid" look
-                            pts.push(x - cW / 2 + (Math.random() - 0.5) * 0.8, y - cH / 2 + (Math.random() - 0.5) * 0.8);
+                            pts.push(x - cW / 2, y - cH / 2);
                         }
                     }
                 }
@@ -334,70 +698,44 @@
                 return pts;
             }
 
-            /* ─── Trigger word formation ────────────────────────────────────── */
-            let formTimeout;
-            function formWord(phrase, isInterim = false) {
-                if (!phrase.trim()) return;
-                
-                appState = 1;
-                tipEl.style.opacity = '0';
-                statusEl.textContent = isInterim ? 'capturing...' : 'sentence active';
-
-                const pts = sampleTextPositions(phrase);
+            function formHeroText() {
+                const pts = sampleTextPositions("JAYANTH\nREDDY");
                 const pCount = pts.length / 2;
 
                 for (let i = 0; i < N; i++) {
-                    const idx = (i % pCount) * 2;
-                    tx[i] = pts[idx];
-                    ty[i] = pts[idx + 1];
-                    tz[i] = 0; 
-                }
-
-                rotY = 0; 
-                t = 0; // Reset internal time phase for consistency
-                clearTimeout(formTimeout);
-                if (!isInterim) {
-                    formTimeout = setTimeout(() => {
-                        appState = 2;
-                        statusEl.textContent = 'move cursor to repel';
-                        tipEl.style.opacity = '1';
-                    }, 2000);
+                    if (pCount > 0) {
+                        const idx = (i % pCount) * 2;
+                        tx[i] = pts[idx];
+                        ty[i] = pts[idx + 1];
+                        tz[i] = (Math.random() - 0.5) * 50; 
+                    } else {
+                        tx[i] = 0; ty[i] = 0; tz[i] = 0;
+                    }
                 }
             }
 
-            /* ─── Physics update ────────────────────────────────────────────── */
             function update() {
-                t += 0.005; 
-                // Only rotate and jitter when in Sphere mode (appState 0)
-                if (appState === 0) rotY += 0.006; 
-                
-                const jitter = appState === 0 ? 1.8 : 0; // Constant floating motion for sphere
-
+                t += 0.002; 
+                const jitter = 1.2; 
 
                 for (let i = 0; i < N; i++) {
-                    let curTx = tx[i], curTy = ty[i], curTz = tz[i];
+                    let targetX = tx[i];
+                    let targetY = ty[i];
+                    let targetZ = tz[i];
 
-                    // Horizontal (Y-axis) rotation only
-                    const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+                    targetX += Math.sin(t * 8 + phase[i]) * jitter * 2;
+                    targetY += Math.cos(t * 9 + phase[i]) * jitter * 2;
+                    targetZ += Math.sin(t * 7 + phase[i] * 2) * jitter * 2;
 
-                    let targetX = curTx * cosY - curTz * sinY;
-                    let targetY = curTy;
-                    let targetZ = curTx * sinY + curTz * cosY;
+                    const scrollY = window.scrollY;
+                    targetY -= scrollY * 0.4;
 
-                    // Restore dynamic movement ONLY for sphere
-                    if (appState === 0) {
-                        targetX += Math.sin(t * 8 + phase[i]) * jitter;
-                        targetY += Math.cos(t * 9 + phase[i]) * jitter;
-                        targetZ += Math.sin(t * 7 + phase[i] * 2) * jitter;
-                    }
-
-                    const sp = appState === 0 ? 0.02 : 0.022; // Smoother attraction for text
+                    const sp = 0.015; 
                     vx[i] += (targetX - px[i]) * sp;
                     vy[i] += (targetY - py[i]) * sp;
                     vz[i] += (targetZ - pz[i]) * sp;
 
-                    // Repulsion (projected to approximate screenspace influence)
-                    if (appState >= 1 && mouseX > 0) {
+                    if (mouseX > 0) {
                         const scale = FOV / (FOV + pz[i] + CAMERA_Z);
                         const sx = px[i] * scale + CX;
                         const sy = py[i] * scale + CY;
@@ -407,15 +745,15 @@
                         const d2 = rdx * rdx + rdy * rdy;
                         if (d2 < REPEL_RADIUS * REPEL_RADIUS && d2 > 1) {
                             const d = Math.sqrt(d2);
-                            const mag = REPEL_FORCE * (1 - d / REPEL_RADIUS) * 5;
+                            const mag = REPEL_FORCE * Math.pow(1 - d / REPEL_RADIUS, 2);
                             vx[i] += (rdx / d) * mag;
                             vy[i] += (rdy / d) * mag;
                         }
                     }
 
-                    vx[i] *= 0.82; // Higher friction to reduce bounce
-                    vy[i] *= 0.82;
-                    vz[i] *= 0.82;
+                    vx[i] *= 0.85; 
+                    vy[i] *= 0.85;
+                    vz[i] *= 0.85;
 
                     px[i] += vx[i];
                     py[i] += vy[i];
@@ -423,14 +761,8 @@
                 }
             }
 
-            /* ─── Render ────────────────────────────────────────────────────── */
             function draw() {
-                ctx.fillStyle = 'rgba(5,5,15,0.22)';
-                ctx.fillRect(0, 0, W, H);
-
-                // Sort particles briefly for basic transparency depth (every few frames or just partial?)
-                // For perf, we skip full sorting since N=3000 is high for JS sort each frame.
-                // Instead, use depth-based alpha and size.
+                ctx.clearRect(0, 0, W, H);
 
                 for (let i = 0; i < N; i++) {
                     const zPos = pz[i] + CAMERA_Z;
@@ -441,22 +773,12 @@
                     const sy = py[i] * scale + CY;
 
                     const spd = Math.sqrt(vx[i] * vx[i] + vy[i] * vy[i] + vz[i] * vz[i]);
-                    let a = Math.min(1, (0.18 + spd * 0.1) * (scale * 0.65));
-                    let size = (0.4 + spd * 0.12) * scale;
-                    let h, s, l;
-
-                    if (appState >= 1) {
-                        // High-clarity mode for text: Neon Cyan/White
-                        h = 190;
-                        s = 90;
-                        l = 85; 
-                        a = Math.min(1, a * 1.5); // More opaque
-                        size *= 0.9; // Slightly tighter particles
-                    } else {
-                        h = (hue[i] + t * 25) % 360;
-                        s = 80;
-                        l = 70;
-                    }
+                    let a = Math.min(1, (0.4 + spd * 0.1) * (scale * 0.8));
+                    let size = (1.0 + spd * 0.05) * scale;
+                    
+                    let h = hue[i];
+                    let s = 90;
+                    let l = 75; 
 
                     ctx.beginPath();
                     ctx.arc(sx, sy, size, 0, 6.2832);
@@ -464,11 +786,11 @@
                     ctx.fill();
                 }
 
-                if (appState >= 1 && mouseX > 0) {
+                if (mouseX > 0) {
                     const r = REPEL_RADIUS;
                     const grd = ctx.createRadialGradient(mouseX, mouseY, 0, mouseX, mouseY, r);
-                    grd.addColorStop(0, 'rgba(255,255,255,0.05)');
-                    grd.addColorStop(1, 'rgba(255,255,255,0)');
+                    grd.addColorStop(0, 'rgba(0, 240, 255, 0.06)');
+                    grd.addColorStop(1, 'rgba(0, 240, 255, 0)');
                     ctx.beginPath();
                     ctx.arc(mouseX, mouseY, r, 0, 6.2832);
                     ctx.fillStyle = grd;
@@ -476,44 +798,33 @@
                 }
             }
 
-            /* ─── Main loop ─────────────────────────────────────────────────── */
             function loop() {
                 update();
                 draw();
                 requestAnimationFrame(loop);
             }
 
-            /* ─── Interaction ────────────────────────────────────────────────── */
-            canvas.addEventListener('mousemove', e => { mouseX = e.clientX; mouseY = e.clientY; });
-            canvas.addEventListener('mouseleave', () => { mouseX = -9999; mouseY = -9999; });
-            canvas.addEventListener('dblclick', () => {
-                appState = 0;
-                initSphereTargets();
-                statusEl.textContent = 'interactive sphere ready';
-                tipEl.style.opacity = '0';
-                pwInput.value = '';
-                transcriptEl.textContent = '';
+            window.addEventListener('mousemove', e => { 
+                mouseX = e.clientX; 
+                mouseY = e.clientY; 
+            });
+            window.addEventListener('mouseleave', () => { 
+                mouseX = -9999; 
+                mouseY = -9999; 
             });
 
-            pwInput.addEventListener('input', () => {
-                const s = pwInput.value.trim();
-                if (s) { 
-                    transcriptEl.textContent = s;
-                    formWord(s, true); 
-                } else {
-                    transcriptEl.textContent = '';
-                    initSphereTargets();
-                }
-            });
-
-            /* ─── Boot ──────────────────────────────────────────────────────── */
             resize();
             initParticles();
+            setTimeout(() => {
+                formHeroText();
+            }, 500);
+            
             loop();
 
             window.addEventListener('resize', () => {
                 ctx.resetTransform();
                 resize();
+                formHeroText(); 
             });
 
         })();
